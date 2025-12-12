@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}URBAN LUXE POS{% endblock %}</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        .sidebar-transition { transition: all 0.3s ease; }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- Messages (alerts) -->
+    {% if messages %}
+    <div class="fixed top-4 right-4 z-50 space-y-2">
+        {% for message in messages %}
+        <div class="p-4 rounded-lg shadow-lg {% if message.tags == 'error' %}bg-red-500 text-white{% elif message.tags == 'success' %}bg-green-500 text-white{% elif message.tags == 'warning' %}bg-yellow-500 text-white{% else %}bg-blue-500 text-white{% endif %}">
+            <div class="flex items-center">
+                <i class="fas {% if message.tags == 'error' %}fa-exclamation-circle{% elif message.tags == 'success' %}fa-check-circle{% elif message.tags == 'warning' %}fa-exclamation-triangle{% else %}fa-info-circle{% endif %} mr-2"></i>
+                <span>{{ message }}</span>
+                <button class="ml-4" onclick="this.parentElement.parentElement.remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    {% if user.is_authenticated %}
+    <!-- Navigation Header for Authenticated Users -->
+    <nav class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Left side: Logo/Brand -->
+                <div class="flex items-center">
+                    <a href="{% if user.is_admin %}{% url 'admin_dashboard' %}{% else %}{% url 'cashier_dashboard' %}{% endif %}" class="flex items-center">
+                        <i class="fas fa-shoe-prints text-2xl text-indigo-600 mr-2"></i>
+                        <span class="text-xl font-bold text-gray-800">URBAN LUXE</span>
+                        <span class="ml-2 text-sm font-medium px-2 py-1 rounded-full 
+                            {% if user.is_admin %}bg-purple-100 text-purple-800{% else %}bg-green-100 text-green-800{% endif %}">
+                            {% if user.is_admin %}ADMIN{% else %}CASHIER{% endif %}
+                        </span>
+                    </a>
+                </div>
+                
+                <!-- Right side: User Profile & Logout -->
+                <div class="flex items-center space-x-4">
+                    <!-- Quick Actions -->
+                    <div class="hidden md:flex items-center space-x-2">
+                        <!-- POS - Always available -->
+                        <a href="{% url 'pos' %}" class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm hover:bg-green-200 transition">
+                            <i class="fas fa-cash-register mr-1"></i> POS
+                        </a>
+                        
+                        <!-- Dashboard link - Show based on role -->
+                        {% if user.is_admin %}
+                        <a href="{% url 'admin_dashboard' %}" class="px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-sm hover:bg-purple-200 transition">
+                            <i class="fas fa-tachometer-alt mr-1"></i> Admin Dashboard
+                        </a>
+                        {% else %}
+                        <a href="{% url 'cashier_dashboard' %}" class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm hover:bg-blue-200 transition">
+                            <i class="fas fa-tachometer-alt mr-1"></i> Dashboard
+                        </a>
+                        {% endif %}
+                        
+                        <!-- Products - Only if permission -->
+                        {% if user.can_manage_products or user.is_admin %}
+                        <a href="{% url 'product_list' %}" class="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-sm hover:bg-indigo-200 transition">
+                            <i class="fas fa-boxes mr-1"></i> Products
+                        </a>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- User Profile Dropdown -->
+                    <div class="relative" id="userDropdown">
+                        <button class="flex items-center space-x-2 focus:outline-none" id="dropdownButton">
+                            {% if user.avatar %}
+                            <img src="{{ user.avatar.url }}" alt="{{ user.username }}" class="h-8 w-8 rounded-full border">
+                            {% else %}
+                            <div class="h-8 w-8 rounded-full flex items-center justify-center 
+                                {% if user.is_admin %}bg-purple-100 text-purple-600{% else %}bg-green-100 text-green-600{% endif %}">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            {% endif %}
+                            <span class="hidden md:inline text-sm font-medium text-gray-700">
+                                {{ user.get_full_name|default:user.username }}
+                            </span>
+                            <i class="fas fa-chevron-down text-gray-400 text-xs"></i>
+                        </button>
+                        
+                        <!-- Dropdown Menu -->
+                        <div class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 hidden" id="dropdownMenu">
+                            <div class="px-4 py-2 border-b">
+                                <p class="text-sm font-medium text-gray-900">{{ user.get_full_name|default:user.username }}</p>
+                                <p class="text-xs text-gray-500">{{ user.email|default:"No email" }}</p>
+                                <p class="text-xs mt-1">
+                                    <span class="px-2 py-1 rounded-full 
+                                        {% if user.is_admin %}bg-purple-100 text-purple-800{% else %}bg-green-100 text-green-800{% endif %}">
+                                        {{ user.get_role_display }}
+                                    </span>
+                                </p>
+                            </div>
+                            
+                            <a href="{% url 'profile' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                <i class="fas fa-user-circle mr-2"></i> My Profile
+                            </a>
+                            
+                            <!-- Admin Only Links -->
+                            {% if user.is_admin %}
+                            <a href="{% url 'cashier_list' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                <i class="fas fa-users mr-2"></i> Manage Cashiers
+                            </a>
+                            <a href="/admin/" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                <i class="fas fa-cogs mr-2"></i> Admin Panel
+                            </a>
+                            {% endif %}
+                            
+                            <div class="border-t mt-1">
+                                <form method="POST" action="{% url 'logout' %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50">
+                                        <i class="fas fa-sign-out-alt mr-2"></i> Logout
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Logout Button (Mobile/Alternative) -->
+                    <form method="POST" action="{% url 'logout' %}" class="md:hidden">
+                        {% csrf_token %}
+                        <button type="submit" class="p-2 text-gray-500 hover:text-red-600" title="Logout">
+                            <i class="fas fa-sign-out-alt text-lg"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+    
+    <!-- Main Content -->
+    <div class="{% if user.is_authenticated %}pt-4{% endif %}">
+        {% block content %}{% endblock %}
+    </div>
+    
+    <!-- JavaScript -->
+    <script>
+        // Auto-hide messages after 5 seconds
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(function() {
+                const messages = document.querySelectorAll('[class*="bg-"].fixed');
+                messages.forEach(function(message) {
+                    message.style.opacity = '0';
+                    message.style.transition = 'opacity 0.5s';
+                    setTimeout(function() {
+                        message.remove();
+                    }, 500);
+                });
+            }, 5000);
+            
+            // User dropdown functionality
+            const dropdownButton = document.getElementById('dropdownButton');
+            const dropdownMenu = document.getElementById('dropdownMenu');
+            
+            if (dropdownButton && dropdownMenu) {
+                dropdownButton.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    dropdownMenu.classList.toggle('hidden');
+                });
+                
+                // Close dropdown when clicking outside
+                document.addEventListener('click', function(e) {
+                    if (!dropdownButton.contains(e.target) && !dropdownMenu.contains(e.target)) {
+                        dropdownMenu.classList.add('hidden');
+                    }
+                });
+                
+                // Close dropdown on escape key
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape') {
+                        dropdownMenu.classList.add('hidden');
+                    }
+                });
+            }
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

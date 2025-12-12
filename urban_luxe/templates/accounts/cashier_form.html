@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} - URBAN LUXE POS{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 py-6">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="md:flex md:items-center md:justify-between mb-6">
+            <div class="flex-1 min-w-0">
+                <h2 class="text-2xl font-bold leading-7 text-gray-900 sm:text-3xl sm:truncate">
+                    {{ title }}
+                </h2>
+                <p class="mt-2 text-gray-600">Create or edit cashier account details</p>
+            </div>
+            <div class="mt-4 flex md:mt-0 md:ml-4">
+                <a href="{% url 'cashier_list' %}" class="ml-3 inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                    <i class="fas fa-arrow-left mr-2"></i>
+                    Back to Cashiers
+                </a>
+            </div>
+        </div>
+
+        <div class="mt-5 md:mt-0">
+            <form method="POST" enctype="multipart/form-data" class="space-y-6">
+                {% csrf_token %}
+                
+                <div class="shadow sm:rounded-md sm:overflow-hidden">
+                    <div class="px-4 py-5 bg-white space-y-6 sm:p-6">
+                        <!-- Basic Information -->
+                        <div>
+                            <h3 class="text-lg font-medium leading-6 text-gray-900 mb-4">Basic Information</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label for="{{ form.username.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                                        Username *
+                                    </label>
+                                    {{ form.username }}
+                                    {% if form.username.errors %}
+                                    <p class="mt-1 text-sm text-red-600">{{ form.username.errors.0 }}</p>
+                                    {% endif %}
+                                </div>
+                                
+                                <div>
+                                    <label for="{{ form.email.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                                        Email Address
+                                    </label>
+                                    {{ form.email }}
+                                    {% if form.email.errors %}
+                                    <p class="mt-1 text-sm text-red-600">{{ form.email.errors.0 }}</p>
+                                    {% endif %}
+                                </div>
+                                
+                                <div>
+                                    <label for="{{ form.first_name.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                                        First Name
+                                    </label>
+                                    {{ form.first_name }}
+                                </div>
+                                
+                                <div>
+                                    <label for="{{ form.last_name.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                                        Last Name
+                                    </label>
+                                    {{ form.last_name }}
+                                </div>
+                                
+                                {% if form.password1 and form.password2 %}
+                                <div>
+                                    <label for="{{ form.password1.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                                        Password {% if not form.instance.pk %}*{% endif %}
+                                    </label>
+                                    {{ form.password1 }}
+                                    {% if form.password1.errors %}
+                                    <p class="mt-1 text-sm text-red-600">{{ form.password1.errors.0 }}</p>
+                                    {% endif %}
+                                </div>
+                                
+                                <div>
+                                    <label for="{{ form.password2.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                                        Confirm Password {% if not form.instance.pk %}*{% endif %}
+                                    </label>
+                                    {{ form.password2 }}
+                                    {% if form.password2.errors %}
+                                    <p class="mt-1 text-sm text-red-600">{{ form.password2.errors.0 }}</p>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Contact Information -->
+                        <div class="border-t border-gray-200 pt-6">
+                            <h3 class="text-lg font-medium leading-6 text-gray-900 mb-4">Contact Information</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label for="{{ form.phone_number.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                                        Phone Number
+                                    </label>
+                                    {{ form.phone_number }}
+                                </div>
+                                
+                                <div>
+                                    <label for="{{ form.address.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                                        Address
+                                    </label>
+                                    {{ form.address }}
+                                </div>
+                                
+                                <div class="md:col-span-2">
+                                    <label for="{{ form.avatar.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                                        Profile Picture
+                                    </label>
+                                    {{ form.avatar }}
+                                    {% if form.instance.avatar %}
+                                    <div class="mt-2">
+                                        <p class="text-sm text-gray-500">Current:</p>
+                                        <img src="{{ form.instance.avatar.url }}" alt="Current avatar" class="h-20 w-20 rounded-full mt-1">
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Permissions -->
+                        <div class="border-t border-gray-200 pt-6">
+                            <h3 class="text-lg font-medium leading-6 text-gray-900 mb-4">Cashier Permissions</h3>
+                            <p class="text-sm text-gray-500 mb-4">Select what this cashier can access in the system:</p>
+                            
+                            <div class="space-y-4">
+                                <div class="flex items-center">
+                                    {{ form.can_view_reports }}
+                                    <label for="{{ form.can_view_reports.id_for_label }}" class="ml-2 block text-sm text-gray-700">
+                                        <span class="font-medium">View Reports</span>
+                                        <p class="text-gray-500 text-xs">Can view sales reports and history</p>
+                                    </label>
+                                </div>
+                                
+                                <div class="flex items-center">
+                                    {{ form.can_manage_products }}
+                                    <label for="{{ form.can_manage_products.id_for_label }}" class="ml-2 block text-sm text-gray-700">
+                                        <span class="font-medium">Manage Products</span>
+                                        <p class="text-gray-500 text-xs">Can add, edit, and delete products</p>
+                                    </label>
+                                </div>
+                                
+                                <div class="flex items-center">
+                                    {{ form.can_manage_stock }}
+                                    <label for="{{ form.can_manage_stock.id_for_label }}" class="ml-2 block text-sm text-gray-700">
+                                        <span class="font-medium">Manage Stock</span>
+                                        <p class="text-gray-500 text-xs">Can update stock quantities</p>
+                                    </label>
+                                </div>
+                                
+                                <div class="flex items-center">
+                                    {{ form.can_manage_users }}
+                                    <label for="{{ form.can_manage_users.id_for_label }}" class="ml-2 block text-sm text-gray-700">
+                                        <span class="font-medium">Manage Users</span>
+                                        <p class="text-gray-500 text-xs">Can manage other cashier accounts</p>
+                                    </label>
+                                </div>
+                                
+                                <div class="flex items-center">
+                                    {{ form.can_view_analytics }}
+                                    <label for="{{ form.can_view_analytics.id_for_label }}" class="ml-2 block text-sm text-gray-700">
+                                        <span class="font-medium">View Analytics</span>
+                                        <p class="text-gray-500 text-xs">Can view detailed analytics and insights</p>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Status -->
+                        <div class="border-t border-gray-200 pt-6">
+                            <h3 class="text-lg font-medium leading-6 text-gray-900 mb-4">Account Status</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center">
+                                    {{ form.is_active }}
+                                    <label for="{{ form.is_active.id_for_label }}" class="ml-2 block text-sm text-gray-700">
+                                        Active Account
+                                        <p class="text-gray-500 text-xs">Inactive accounts cannot login</p>
+                                    </label>
+                                </div>
+                                
+                                <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4">
+                                    <div class="flex">
+                                        <div class="flex-shrink-0">
+                                            <i class="fas fa-exclamation-triangle text-yellow-400"></i>
+                                        </div>
+                                        <div class="ml-3">
+                                            <p class="text-sm text-yellow-700">
+                                                <strong>Note:</strong> Cashier accounts have limited access. Only admins have full system access.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="px-4 py-3 bg-gray-50 text-right sm:px-6">
+                        <button type="submit" class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                            <i class="fas fa-save mr-2"></i>
+                            Save Cashier
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    // Add classes to form inputs
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add Tailwind classes to all form inputs
+        const inputs = document.querySelectorAll('input, textarea, select');
+        inputs.forEach(input => {
+            if (input.type !== 'checkbox' && input.type !== 'radio') {
+                input.classList.add('mt-1', 'block', 'w-full', 'rounded-md', 'border-gray-300', 'shadow-sm', 'focus:border-indigo-500', 'focus:ring-indigo-500', 'sm:text-sm');
+            }
+        });
+        
+        // Password fields specific styling
+        const passwordFields = document.querySelectorAll('input[type="password"]');
+        passwordFields.forEach(field => {
+            field.classList.add('pr-10'); // Add padding for show/hide button
+        });
+    });
+</script>
+{% endblock %}
+{% endblock %}
